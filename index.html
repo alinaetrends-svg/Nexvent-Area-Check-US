@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-US"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0c2340">
+<title>NexVent Area Check</title>
+<style>
+:root{--navy:#0c2340;--orange:#e8710a;--line:#d8dee8;--mute:#5b6778}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#eef2f8;color:var(--navy);font:17px/1.45 "Segoe UI",system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{background:linear-gradient(120deg,#081a33,#163d6e);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 16px;border-bottom:4px solid var(--orange)}
+h1{margin:0;font-size:21px}header p{margin:2px 0 0;font-size:13px;opacity:.8}
+main{max-width:620px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 4px 18px #0c234014}
+input{width:100%;font:inherit;padding:14px;border:2px solid var(--line);border-radius:12px}input:focus{outline:none;border-color:var(--orange)}
+button,a.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px;cursor:pointer;text-decoration:none;text-align:center;display:block}
+#go{width:100%;background:var(--orange);color:#111;margin-top:10px;font-size:18px;box-shadow:0 4px 12px #e8710a55}
+.rad{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px}.rad input{width:84px;padding:8px;text-align:center}
+.v{border-radius:16px;padding:16px;margin-bottom:12px;font-size:19px;font-weight:700}.ok{background:#dff5e6;color:#0b5b2b}.mid{background:#fff1d6;color:#7a4a00}.no{background:#fde0e0;color:#8a1c1c}
+.sub{font-weight:400;font-size:14px;margin-top:4px;word-break:break-word}
+.c{display:flex;justify-content:space-between;gap:10px;align-items:center}.c b{font-size:18px}.m{color:var(--mute);font-size:14px}
+.btn{background:#eaf1fc;color:var(--navy);padding:10px 14px;font-size:15px;white-space:nowrap}
+.tag{background:var(--orange);color:#111;border-radius:99px;padding:1px 8px;font-size:12px;margin-left:6px}
+.note{font-size:13px;color:var(--mute)}
+</style></head><body>
+<header><h1>NexVent Area Check</h1><p>Is the customer inside our service area?</p></header>
+<main>
+<div class="card"><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" placeholder="ZIP, city or address">
+<button id="go">Check area</button>
+<label class="rad">Service radius <input id="r" type="number" inputmode="numeric" min="1" value="30"> miles</label>
+<p class="note">Type only the place, never a customer name or phone number. Nothing you type is saved. The text is sent to OpenStreetMap to find the place.</p></div>
+<div id="out"></div>
+</main>
+<script>
+"use strict";
+const CITIES=[{"n":"Albuquerque","st":"NM","lat":35.08,"lon":-106.65,"a":0},{"n":"Atlanta","st":"GA","lat":33.75,"lon":-84.39,"a":0},{"n":"Austin","st":"TX","lat":30.27,"lon":-97.74,"a":0},{"n":"Baltimore","st":"MD","lat":39.29,"lon":-76.61,"a":0},{"n":"Beverly Hills","st":"CA","lat":34.07,"lon":-118.4,"a":0},{"n":"Cape Coral","st":"FL","lat":26.56,"lon":-81.95,"a":0},{"n":"Charlotte","st":"NC","lat":35.23,"lon":-80.84,"a":0},{"n":"Chicago","st":"IL","lat":41.88,"lon":-87.63,"a":0},{"n":"Colorado Springs","st":"CO","lat":38.83,"lon":-104.82,"a":0},{"n":"Dallas","st":"TX","lat":32.78,"lon":-96.8,"a":0},{"n":"Daytona","st":"FL","lat":29.21,"lon":-81.02,"a":0},{"n":"Deltona","st":"FL","lat":28.9,"lon":-81.26,"a":0},{"n":"Denver","st":"CO","lat":39.74,"lon":-104.99,"a":0},{"n":"Florence / Maricopa","st":"AZ","lat":33.05,"lon":-111.72,"a":0},{"n":"Fort Lauderdale","st":"FL","lat":26.12,"lon":-80.14,"a":0},{"n":"Fort Myers","st":"FL","lat":26.64,"lon":-81.87,"a":0},{"n":"Fort Worth","st":"TX","lat":32.76,"lon":-97.33,"a":0},{"n":"Gainesville","st":"FL","lat":29.65,"lon":-82.32,"a":0},{"n":"Greensboro","st":"NC","lat":36.07,"lon":-79.79,"a":0},{"n":"Homosassa","st":"FL","lat":28.8,"lon":-82.58,"a":0},{"n":"Houston","st":"TX","lat":29.76,"lon":-95.37,"a":0},{"n":"Indianapolis","st":"IN","lat":39.77,"lon":-86.16,"a":0},{"n":"Jacksonville","st":"FL","lat":30.33,"lon":-81.66,"a":0},{"n":"Jupiter","st":"FL","lat":26.93,"lon":-80.09,"a":0},{"n":"Kansas City","st":"MO","lat":39.1,"lon":-94.58,"a":0},{"n":"Kissimmee","st":"FL","lat":28.29,"lon":-81.41,"a":0},{"n":"Knoxville","st":"TN","lat":35.96,"lon":-83.92,"a":0},{"n":"Lakeland","st":"FL","lat":28.04,"lon":-81.95,"a":0},{"n":"Lakewood","st":"NJ","lat":40.1,"lon":-74.22,"a":0},{"n":"Las Vegas","st":"NV","lat":36.17,"lon":-115.14,"a":0},{"n":"Los Angeles","st":"CA","lat":34.05,"lon":-118.24,"a":0},{"n":"Melbourne","st":"FL","lat":28.08,"lon":-80.61,"a":0},{"n":"Miami","st":"FL","lat":25.76,"lon":-80.19,"a":0},{"n":"Naples","st":"FL","lat":26.14,"lon":-81.79,"a":0},{"n":"Nashville","st":"TN","lat":36.16,"lon":-86.78,"a":0},{"n":"New York","st":"NY","lat":40.71,"lon":-74.01,"a":0},{"n":"Newark","st":"NJ","lat":40.74,"lon":-74.17,"a":0},{"n":"Ocala","st":"FL","lat":29.19,"lon":-82.14,"a":0},{"n":"Oklahoma City","st":"OK","lat":35.47,"lon":-97.52,"a":0},{"n":"Orlando","st":"FL","lat":28.54,"lon":-81.38,"a":1},{"n":"Palm Bay","st":"FL","lat":28.03,"lon":-80.59,"a":1},{"n":"Palm Beach","st":"FL","lat":26.71,"lon":-80.04,"a":0},{"n":"Palm Coast","st":"FL","lat":29.58,"lon":-81.21,"a":0},{"n":"Palmdale","st":"CA","lat":34.58,"lon":-118.12,"a":0},{"n":"Phoenix","st":"AZ","lat":33.45,"lon":-112.07,"a":0},{"n":"Phoenix / Mesa","st":"AZ","lat":33.42,"lon":-111.83,"a":0},{"n":"Port St. Lucie","st":"FL","lat":27.27,"lon":-80.35,"a":1},{"n":"Portland","st":"OR","lat":45.52,"lon":-122.68,"a":0},{"n":"Raleigh","st":"NC","lat":35.78,"lon":-78.64,"a":0},{"n":"Riverside","st":"CA","lat":33.95,"lon":-117.4,"a":0},{"n":"Sacramento","st":"CA","lat":38.58,"lon":-121.49,"a":0},{"n":"Salt Lake City","st":"UT","lat":40.76,"lon":-111.89,"a":0},{"n":"San Antonio","st":"TX","lat":29.42,"lon":-98.49,"a":0},{"n":"San Diego","st":"CA","lat":32.72,"lon":-117.16,"a":0},{"n":"San Francisco","st":"CA","lat":37.77,"lon":-122.42,"a":0},{"n":"San Jose","st":"CA","lat":37.34,"lon":-121.89,"a":0},{"n":"Sarasota","st":"FL","lat":27.34,"lon":-82.53,"a":0},{"n":"Seattle","st":"WA","lat":47.61,"lon":-122.33,"a":0},{"n":"Sierra Vista / Willcox","st":"AZ","lat":31.9,"lon":-110.1,"a":0},{"n":"Simi Valley","st":"CA","lat":34.27,"lon":-118.78,"a":0},{"n":"Spring Hill","st":"FL","lat":28.48,"lon":-82.53,"a":0},{"n":"St. Louis","st":"MO","lat":38.63,"lon":-90.2,"a":0},{"n":"Tacoma","st":"WA","lat":47.25,"lon":-122.44,"a":0},{"n":"Tampa","st":"FL","lat":27.95,"lon":-82.46,"a":1},{"n":"Tucson","st":"AZ","lat":32.22,"lon":-110.97,"a":0},{"n":"Washington","st":"DC","lat":38.91,"lon":-77.04,"a":0},{"n":"West Palm Beach","st":"FL","lat":26.72,"lon":-80.05,"a":1},{"n":"Boston","st":"MA","lat":42.36,"lon":-71.06,"a":0},{"n":"Stockton","st":"CA","lat":37.96,"lon":-121.29,"a":0},{"n":"Philadelphia","st":"PA","lat":39.95,"lon":-75.17,"a":0}];
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hav=(a,b)=>{const R=3958.8,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const fmtT=s=>s>=3600?Math.floor(s/3600)+" h "+Math.round(s%3600/60)+" min":Math.max(1,Math.round(s/60))+" min";
+try{const v=localStorage.getItem("nvac_radius");if(v)$("#r").value=v}catch(e){}
+$("#r").onchange=()=>{try{localStorage.setItem("nvac_radius",$("#r").value)}catch(e){}};
+const timeout=(u,ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal})};
+let busy=false;
+async function check(){const t=$("#q").value.trim(),o=$("#out");if(!t||busy)return;
+if(navigator.onLine===false){o.innerHTML='<div class="v no">No internet connection.</div>';return}
+busy=true;$("#go").textContent="Checking…";o.innerHTML="";
+try{const zip=/^\d{5}(-\d{4})?$/.test(t),url="https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&"+(zip?"postalcode="+encodeURIComponent(t.slice(0,5)):"q="+encodeURIComponent(t));
+const g=await(await timeout(url,9000)).json();
+if(!g.length){o.innerHTML='<div class="v no">Place not found.<div class="sub">Try a 5-digit ZIP, or city and state.</div></div>';return}
+const P=[+g[0].lat,+g[0].lon],R=Number($("#r").value)||30;
+const top=CITIES.map(c=>({c,mi:hav(P,[c.lat,c.lon])})).sort((a,b)=>a.mi-b.mi).slice(0,3);
+await Promise.all(top.map(async x=>{try{const d=await(await timeout(`https://router.project-osrm.org/route/v1/driving/${P[1]},${P[0]};${x.c.lon},${x.c.lat}?overview=false`,7000)).json();x.dm=d.routes[0].distance/1609.34;x.ds=d.routes[0].duration}catch(e){}}));
+const n=top[0],dist=x=>Math.max(x.dm||0,x.mi),name=x=>x.c.n+", "+x.c.st,match=n.mi<=8,inside=dist(n)<=R;
+const cls=match?"ok":inside?"mid":"no",head=match?"✅ Match: "+esc(name(n)):inside?"📍 Not a listed city. Nearest: "+esc(name(n)):"⛔ Outside "+R+" miles. Nearest: "+esc(name(n));
+o.innerHTML=`<div class="v ${cls}">${head}<div class="sub">${match?"Inside a covered city.":inside?"Within your "+R+"-mile radius ("+dist(n).toFixed(0)+" mi).":"About "+dist(n).toFixed(0)+" mi away."}<br>Found: ${esc(g[0].display_name)}</div></div>`+
+top.map((x,i)=>`<div class="card c"><div><b>${esc(name(x))}</b>${x.c.a?'<span class="tag">A</span>':""}<div class="m">${x.dm?Math.max(x.dm,x.mi).toFixed(0)+" mi · "+fmtT(x.ds)+" drive":x.mi.toFixed(0)+" mi straight line"}</div></div><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(name(x))}&destination=${encodeURIComponent(t)}">Maps</a></div>`).join("")+
+'<p class="note">Check that the place shown above is the right one. Driving times ignore live traffic. If a driving time is missing, only the straight-line distance is shown.</p>'}
+catch(e){o.innerHTML='<div class="v no">Could not check right now.<div class="sub">Check the internet and try again.</div></div>'}
+finally{busy=false;$("#go").textContent="Check area"}}
+$("#go").onclick=check;$("#q").addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+</script></body></html>
